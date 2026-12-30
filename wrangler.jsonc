@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "claim-estimate-tw",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-07-18",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": {
+    "DAILY_GLOBAL_LIMIT": "30",
+    "DAILY_IP_LIMIT": "5",
+    "CLAUDE_MODEL": "claude-sonnet-5-6",
+    "CLAUDE_FAST_MODEL": "claude-haiku-5-5",
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    "GEMINI_FAST_MODEL": "gemini-3.5-flash-lite"
+  }
+  // 建議上線前在 Cloudflare 建立一個 KV Namespace（用來跨節點持久化每日額度），
+  // 建立後取消下方註解並填入實際的 KV id（詳見 DEPLOY_GUIDE.md）：
+  // "kv_namespaces": [
+  //   { "binding": "QUOTA_KV", "id": "YOUR_KV_NAMESPACE_ID" }
+  // ]
+}

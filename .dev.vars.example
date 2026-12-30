@@ -1,0 +1,5 @@
+# 複製本檔為 .dev.vars（已在 .gitignore 排除，絕對不會被 commit）
+# 二選一即可：有填 ANTHROPIC_API_KEY 會優先使用 Claude；否則使用 Gemini。
+
+ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxxxxxxxx
+# GEMINI_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxx

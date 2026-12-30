@@ -1,20 +1,44 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# 保單理賠小幫手（ClaimEstimate TW）
 
-# Run and deploy your AI Studio app
+> 專為台灣一般保戶設計的極簡工具：免登入、不留檔、不丟一堆保險黑話。選一個你現在的情境，只填必要資訊，用白話幫你整理好**保障範圍、就醫前與院所對齊的重點、需要準備的資料與預估金額**，並提醒別漏掉**公司團保、勞保／職災、國保、農保／農職保**。
 
-This contains everything you need to run your app locally.
+## 三個引導情境
 
-View your app in AI Studio: https://ai.studio/apps/drive/1u3XQ7FKVDIcDtpZO1gK0jp7rx5vByADG
+1. **我想更了解我的保險保障**：上傳「保險存摺」截圖或保單保障頁，一眼看懂哪些醫療狀況有賠；若只看到保單名稱缺少額度，會溫柔提醒補拍哪一張截圖。
+2. **我即將從事醫療行為**：直接寫出即將做的檢查、治療或手術，判斷是否可能在理賠範圍內，並整理**就醫前跟醫院／診所確認與對齊的事**（例如確認健保歸類是 2-2-6 處置或 2-2-7 手術、診斷書如實記載項目、當天要收集哪些單據；僅確認事實與文件一致，絕不引導醫療決定）。
+3. **我準備申請理賠**：上傳診斷證明書與收據（或簡單寫一下狀況），初估可能理賠項目與區間金額、列出送件必備資料，並核對正本／副本與差額證明書順序。
 
-## Run Locally
+## 設計原則
 
-**Prerequisites:**  Node.js
+- **越簡單越好**：免登入、不收姓名與身分證、不要求使用者自己分辨主約附約或 2024 新舊制。
+- **保障隱私與安全**：前端不含任何 API Key，請求經由 Cloudflare Worker 代理轉送並設每日全站與單一 IP 額度上限；圖片於瀏覽器端自動壓縮，伺服器不留存任何檔案或醫療紀錄。
+- **誠實合規**：未附完整額度或條款時不硬猜金額，並明確標示僅供就醫與申請理賠前參考。
 
+## 參考法規基準
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- 金管會實支實付損害填補新制：2024/7/1 上路、2024/10/1 全面實施配套（舊保單不溯及既往）。
+- 衛福部《全民健康保險醫療服務給付項目及支付標準》：2-2-7 手術 vs. 2-2-6 處置。
+- 勞動部勞保局：勞保普通傷病須住院第 4 日起給付 50%；職災（含通勤）門診或住院皆可自第 4 日起前 2 個月 100%、第 3 個月起 70%；國保無短期傷病給付（僅重度以上身心障礙年金）；農職保農作職災門診或住院皆可自第 4 日起給付並含就醫津貼。
+
+## 本機開發與測試
+
+```bash
+# 1. 安裝套件
+npm install
+
+# 2. （選填）本機實測真實 AI API，複製範例並填入金鑰（二選一）
+cp .dev.vars.example .dev.vars
+
+# 3. 建置前端並啟動 Cloudflare Worker 本機預覽
+npm run build
+npm run dev:worker
+# 開啟 http://127.0.0.1:8787
+```
+
+## 部署方式
+
+完整步驟（Cloudflare Worker Secrets、KV 額度設定）請見 [`DEPLOY_GUIDE.md`](DEPLOY_GUIDE.md)。
+
+## 免責聲明
+
+本工具僅供就醫與申請理賠前的參考整理，不構成保險招攬、保險經紀、法律或醫療意見。實際給付條件與金額，以保單條款原文、醫師客觀診斷及保險公司最終核定為準。

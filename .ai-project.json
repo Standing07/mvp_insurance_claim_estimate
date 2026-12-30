@@ -1,0 +1,27 @@
+{
+  "name": "claim-estimate-tw",
+  "description": "台灣保戶極簡 AI 理賠前自查與防雷工具（Cloudflare Worker 代理 + React 單頁應用）",
+  "tech_stack": {
+    "frontend": "React 18, TypeScript, Vite 6, Tailwind CSS 3, lucide-react",
+    "backend": "Cloudflare Workers (native fetch proxy for Anthropic Claude / Google Gemini + KV daily quota)"
+  },
+  "runtime": {
+    "node": "v22.12.0"
+  },
+  "commands": {
+    "env_setup": "export PATH=\"/Users/sting/.gemini/antigravity/scratch/.runtime/node/bin:$PATH\"",
+    "dev": "npm run dev",
+    "dev_worker": "npm run dev:worker",
+    "typecheck": "npm run typecheck",
+    "build": "npm run build"
+  },
+  "entry_points": [
+    "src/App.tsx",
+    "worker/index.ts",
+    "shared/promptBuilder.ts"
+  ],
+  "ai_context": {
+    "architecture_notes": "Single Cloudflare Worker serves built dist/ static assets and handles /api/status + /api/estimate. Zero API keys in frontend bundle. Supports both ANTHROPIC_API_KEY (default claude-sonnet-5-6) and GEMINI_API_KEY (default gemini-3.8-flash), with daily global & per-IP rate limiting.",
+    "custom_instructions": "Follow CORE.md R1 (never push/deploy/publish without local preview & user approval) and R2 (all Taiwan insurance regulatory claims must cite verified source + year)."
+  }
+}
