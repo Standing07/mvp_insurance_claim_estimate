@@ -48,8 +48,8 @@ export const SYSTEM_PROMPT = `你是台灣一般保戶的「保單理賠小幫�
 
 【法律與輸出規範】
 - 明確維持「非保證給付、不構成招攬或醫療建議、分析檔案僅供即時判讀且伺服器不留存」立場。
-- 全程使用台灣繁體中文，文字精簡好讀。
-- 嚴格回傳 JSON，不要加多餘說明或 Markdown 標籤。`;
+- 全程使用台灣繁體中文，文字精簡好讀；引用名詞或條款時一律使用全形引號「」，不要在內容中夾雜未跳脫的英文雙引號 "。
+- 嚴格回傳符合格式的 JSON，不要加多餘說明或 Markdown 標籤。`;
 
 export function buildUserPrompt(input: ClaimInput): string {
   const policyFiles = input.files.filter((f) => f.role === 'policy');

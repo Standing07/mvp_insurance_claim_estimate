@@ -308,10 +308,13 @@ export const SimpleClaimForm: React.FC<SimpleClaimFormProps> = ({
             )}
           </div>
 
-          <p className="text-xs text-slate-500 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+          <p className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              保單夾僅存於此裝置瀏覽器；分析時檔案僅供即時判讀，伺服器不留存。拍照前建議遮蔽姓名與身分證字號。
+              保單夾僅存於此裝置瀏覽器；分析時檔案僅供即時判讀，伺服器不留存。
+              <strong className="text-slate-800">
+                請遮蔽個人可辨識資料，如姓名、身分證字號等資料。
+              </strong>
             </span>
           </p>
 
@@ -461,6 +464,11 @@ export const SimpleClaimForm: React.FC<SimpleClaimFormProps> = ({
                 支援 PDF、照片或螢幕錄影自動抽幀；實際核賠以保險公司認定之正式單據為準。
               </p>
 
+              <p className="text-xs text-amber-900 bg-amber-50/80 border border-amber-200/70 rounded-xl px-3 py-2 flex items-start gap-1.5 leading-relaxed">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>請遮蔽個人可辨識資料，如姓名、身分證字號等資料。</span>
+              </p>
+
               <div className="flex flex-wrap items-center gap-2.5">
                 <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teal-500 bg-white text-teal-800 hover:bg-teal-50 text-sm font-bold transition-colors">
                   {processingRole === 'medical' ? (
@@ -592,7 +600,7 @@ export const SimpleClaimForm: React.FC<SimpleClaimFormProps> = ({
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600 shrink-0"
             />
             <span>
-              我已了解並同意：按下分析後，本次檔案與文字將傳送至第三方 AI 模型（Anthropic / Google）進行即時判讀，本站伺服器不留存資料，且我已盡量遮蔽姓名與身分證字號。
+              我已了解並同意：按下分析後，本次檔案與文字將傳送至第三方 AI 模型（Anthropic / Google）進行即時判讀，本站伺服器不留存資料
             </span>
           </label>
 

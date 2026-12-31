@@ -45,6 +45,113 @@ const MAX_FILES = 15;
 const MAX_SINGLE_FILE_BYTES = 6 * 1024 * 1024; // 6 MB decoded
 const MAX_TOTAL_BYTES = 16 * 1024 * 1024; // 16 MB total decoded
 
+const CLAIM_REPORT_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    scenario: {
+      type: 'string',
+      enum: ['understand', 'before_care', 'after_care'],
+    },
+    hasFullPolicyDetails: { type: 'boolean' },
+    missingInfoTip: {
+      anyOf: [{ type: 'string' }, { type: 'null' }],
+    },
+    headline: { type: 'string' },
+    estimateRange: {
+      anyOf: [
+        {
+          type: 'object',
+          properties: {
+            low: { type: 'number' },
+            high: { type: 'number' },
+            note: { type: 'string' },
+          },
+          required: ['low', 'high', 'note'],
+          additionalProperties: false,
+        },
+        { type: 'null' },
+      ],
+    },
+    coverageItems: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          itemName: { type: 'string' },
+          status: {
+            type: 'string',
+            enum: ['covered', 'check', 'unlikely'],
+          },
+          estimatedLow: {
+            anyOf: [{ type: 'number' }, { type: 'null' }],
+          },
+          estimatedHigh: {
+            anyOf: [{ type: 'number' }, { type: 'null' }],
+          },
+          summary: { type: 'string' },
+          clauseNote: {
+            anyOf: [{ type: 'string' }, { type: 'null' }],
+          },
+        },
+        required: [
+          'itemName',
+          'status',
+          'estimatedLow',
+          'estimatedHigh',
+          'summary',
+          'clauseNote',
+        ],
+        additionalProperties: false,
+      },
+    },
+    clinicAlignment: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          topic: { type: 'string' },
+          detail: { type: 'string' },
+        },
+        required: ['topic', 'detail'],
+        additionalProperties: false,
+      },
+    },
+    requiredDocuments: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+    publicBenefitReminders: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          program: { type: 'string' },
+          applicableHint: { type: 'string' },
+        },
+        required: ['program', 'applicableHint'],
+        additionalProperties: false,
+      },
+    },
+    nextSteps: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+  },
+  required: [
+    'scenario',
+    'hasFullPolicyDetails',
+    'missingInfoTip',
+    'headline',
+    'estimateRange',
+    'coverageItems',
+    'clinicAlignment',
+    'requiredDocuments',
+    'publicBenefitReminders',
+    'nextSteps',
+  ],
+  additionalProperties: false,
+} as const;
+
 // In-memory fallback for local `wrangler dev` or deployments before KV is bound.
 const memoryQuota = new Map<string, number>();
 
@@ -149,7 +256,18 @@ function extractJsonObject(raw: string): Record<string, unknown> {
       ? fenced.slice(first, last + 1)
       : fenced;
 
-  return JSON.parse(candidate) as Record<string, unknown>;
+  try {
+    return JSON.parse(candidate) as Record<string, unknown>;
+  } catch {
+    const cleaned = candidate.replace(/,\s*([}\]])/g, '$1');
+    try {
+      return JSON.parse(cleaned) as Record<string, unknown>;
+    } catch {
+      throw new Error(
+        'AI 回傳的整理格式暫時異常（本次未扣除試用次數），請再按一次重試；若持續發生，建議減少單次檔案頁數後再試。'
+      );
+    }
+  }
 }
 
 function toNumber(v: unknown, fallback = 0): number {
@@ -429,7 +547,13 @@ async function callClaude(
     },
     body: JSON.stringify({
       model,
-      max_tokens: 8192,
+      max_tokens: 12000,
+      output_config: {
+        format: {
+          type: 'json_schema',
+          schema: CLAIM_REPORT_JSON_SCHEMA,
+        },
+      },
       system: [
         {
           type: 'text',
@@ -448,8 +572,21 @@ async function callClaude(
   }
 
   const data = (await resp.json()) as {
+    stop_reason?: string;
     content?: Array<{ type: string; text?: string }>;
   };
+
+  if (data.stop_reason === 'refusal') {
+    throw new Error(
+      'AI 安全機制婉拒判讀這份文件（本次未扣除試用次數），請確認已遮蔽姓名、身分證等個人可辨識資料，或僅擷取保障／收據明細頁後再試。'
+    );
+  }
+  if (data.stop_reason === 'max_tokens') {
+    throw new Error(
+      '整理報告內容過長被截斷（本次未扣除試用次數），建議減少單次檔案頁數後再試一次。'
+    );
+  }
+
   const text = (data.content || [])
     .filter((b) => b.type === 'text' && b.text)
     .map((b) => b.text)
