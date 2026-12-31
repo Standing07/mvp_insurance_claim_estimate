@@ -429,8 +429,7 @@ async function callClaude(
     },
     body: JSON.stringify({
       model,
-      max_tokens: 4096,
-      temperature: 0.2,
+      max_tokens: 8192,
       system: [
         {
           type: 'text',
